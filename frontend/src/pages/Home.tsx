@@ -311,19 +311,7 @@ export function Home() {
 		setIsClearingTemp(true)
 
 		try {
-			const response = await fetch('/api/clear', {
-				method: 'POST',
-				credentials: 'include'
-			})
-
-			if (!response.ok) {
-				const result = (await response
-					.json()
-					.catch(() => ({}))) as UploadResponse
-				throw new Error(
-					result.error || 'The staged uploads could not be cleared.'
-				)
-			}
+			await axios.post('/api/clear')
 
 			showToast({
 				title: 'Staged uploads cleared',
@@ -331,12 +319,16 @@ export function Home() {
 			})
 			dispatch({ type: 'clearCurrentDirectories' })
 		} catch (error) {
+			const message = axios.isAxiosError<UploadResponse>(error)
+				? error.response?.data.error
+				: undefined
 			showToast({
 				title: 'Unable to clear staged uploads',
 				message:
-					error instanceof Error
+					message ||
+					(error instanceof Error
 						? error.message
-						: 'The staged uploads could not be cleared.',
+						: 'The staged uploads could not be cleared.'),
 				type: 'error'
 			})
 		} finally {
@@ -508,7 +500,7 @@ export function Home() {
 					</div>
 				</div>
 
-				<aside className="flex h-100 min-h-0 flex-col overflow-hidden border border-white/25">
+				<aside className="flex min-h-0 flex-col overflow-hidden border border-white/25">
 					<div className="border-b border-white/20 p-4">
 						<div className="flex items-center justify-between gap-3">
 							<h2 className="text-lg font-semibold">Queue</h2>
