@@ -27,7 +27,7 @@ directoryRoutes.get('/directory', async (c) => {
 	})
 })
 
-directoryRoutes.get('/directory/info', async (c) => {
+directoryRoutes.get('/directory/info', (c) => {
 	const path = c.req.query('path')
 	if (!path) return c.body(null, 400)
 

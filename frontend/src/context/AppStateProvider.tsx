@@ -1,14 +1,10 @@
 import { type ReactNode, useEffect, useMemo, useReducer } from 'react'
-import axios from 'axios'
 import {
 	appStateReducer,
 	AppStateContext,
 	initialAppState
 } from './AppStateContext'
-
-type StateResponse = {
-	directories: string[]
-}
+import { getStagedUploads } from '@/api/state'
 
 export function AppStateProvider({ children }: { children: ReactNode }) {
 	const [state, dispatch] = useReducer(appStateReducer, initialAppState)
@@ -16,22 +12,17 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
 	useEffect(() => {
 		let isActive = true
 
-		const loadCurrentDirectories = async () => {
-			try {
-				const { data } = await axios.get<StateResponse>('/api/state')
-
-				if (isActive) {
-					dispatch({
-						type: 'setCurrentDirectories',
-						directories: data.directories
-					})
-				}
-			} catch (error) {
-				console.error('Unable to load current directories:', error)
+		async function fetchStagedUploads() {
+			const directories = await getStagedUploads()
+			if (isActive && directories) {
+				dispatch({
+					type: 'setCurrentDirectories',
+					directories
+				})
 			}
 		}
 
-		void loadCurrentDirectories()
+		fetchStagedUploads()
 
 		return () => {
 			isActive = false
