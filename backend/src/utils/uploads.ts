@@ -146,6 +146,13 @@ export const clearSessionUploadDirectory = async (
 	await rm(join(tempDirectory, sessionId), { recursive: true, force: true })
 }
 
+/**
+ *
+ * @param sessionDirectory Session directory for current user
+ * @param files List of files to upload
+ * @param relativePaths essentially list of files and their relation to parent folder
+ * @returns
+ */
 export const stageFolderUpload = async (
 	sessionDirectory: string,
 	files: File[],
@@ -176,6 +183,8 @@ export const stageFolderUpload = async (
 				flag: 'w'
 			})
 		}
+
+		await removeMacMetadata(stagingDirectory)
 
 		for (const rootName of rootNames) {
 			await rm(join(sessionDirectory, rootName), {

@@ -3,9 +3,9 @@ import {
 	clearSessionUploadDirectory,
 	extractArchiveUpload,
 	getSessionUploadDirectory,
-	stageFolderUpload,
+	isFile,
 	isUploadMode,
-	isFile
+	stageFolderUpload
 } from '../utils/uploads.ts'
 import { type AuthEnv, requireAuth } from '../utils/requireAuth.ts'
 
@@ -15,7 +15,7 @@ uploadRoutes.use(requireAuth)
 
 uploadRoutes.post('/clear', async (c) => {
 	try {
-		await clearSessionUploadDirectory(c.get('session').session.id)
+		await clearSessionUploadDirectory(c.get('session').user.id)
 		return c.body(null, 204)
 	} catch (error) {
 		console.error('Failed to clear staged uploads:', error)
@@ -44,7 +44,7 @@ uploadRoutes.post('/upload', async (c) => {
 
 	try {
 		const sessionDirectory = await getSessionUploadDirectory(
-			c.get('session').session.id
+			c.get('session').user.id
 		)
 
 		if (mode === 'archive') {

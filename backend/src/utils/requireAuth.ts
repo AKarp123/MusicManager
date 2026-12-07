@@ -1,14 +1,9 @@
 import type { MiddlewareHandler } from 'hono'
 import { auth } from './auth.ts'
 
-type AuthSession = {
-	session: { id: string }
-	user: { id: string }
-}
-
 export type AuthEnv = {
 	Variables: {
-		session: AuthSession
+		session: NonNullable<Awaited<ReturnType<typeof auth.api.getSession>>>
 	}
 }
 
