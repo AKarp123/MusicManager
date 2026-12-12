@@ -1,41 +1,16 @@
-import {
-	type ChangeEvent,
-	type DragEvent,
-	useMemo,
-	useRef,
-	useState
-} from 'react'
+import { type ChangeEvent, type DragEvent, useRef, useState } from 'react'
 import axios from 'axios'
 import { type QueuedUpload, type UploadMode } from '../types/upload'
-import FolderDropdown from '@/components/FolderDropdown'
 import { Button } from '@/components/Button'
+import { QueueTab } from '@/components/Home/QueueTab'
 import { useAppState } from '@/context/AppStateContext'
 import { useToast } from '@/context/ToastContext'
 
-const archiveExtensions = ['.zip', '.rar']
-const archiveAccept =
-	'.zip,.rar,application/zip,application/vnd.rar,application/x-rar-compressed'
-
-const formatBytes = (bytes: number) => {
-	if (bytes === 0) {
-		return '0 B'
-	}
-
-	const units = ['B', 'KB', 'MB', 'GB']
-	const unitIndex = Math.min(
-		Math.floor(Math.log(bytes) / Math.log(1024)),
-		units.length - 1
-	)
-	const value = bytes / 1024 ** unitIndex
-
-	return `${value.toFixed(value >= 10 || unitIndex === 0 ? 0 : 1)} ${units[unitIndex]}`
-}
-
-const isArchive = (file: File) => {
-	const name = file.name.toLowerCase()
-
-	return archiveExtensions.some((extension) => name.endsWith(extension))
-}
+const archiveTypes = [
+	'application/zip',
+	'application/x-zip-compressed',
+	'application/x-zip'
+]
 
 type SelectedFile = {
 	file: File
@@ -70,17 +45,6 @@ type DroppedDataTransferItem = {
 	webkitGetAsEntry?: () => DroppedEntry | null
 }
 
-const createUploadItem = (
-	file: File,
-	source: UploadMode,
-	relativePath = file.webkitRelativePath || file.name
-): QueuedUpload => ({
-	id: `${source}-${file.name}-${file.size}-${file.lastModified}-${relativePath}`,
-	file,
-	relativePath,
-	source
-})
-
 const readEntries = async (
 	reader: ReturnType<DroppedDirectoryEntry['createReader']>
 ): Promise<DroppedEntry[]> => {
@@ -110,7 +74,7 @@ const getDroppedFiles = async (
 			entry.file(resolve, reject)
 		})
 
-		return [{ file, relativePath }]
+		return parentPath ? [{ file, relativePath }] : [{ file }]
 	}
 
 	const entries = await readEntries(entry.createReader())
@@ -169,7 +133,6 @@ const uploadFiles = async (
 export function Home() {
 	const archiveInputRef = useRef<HTMLInputElement | null>(null)
 	const folderInputRef = useRef<HTMLInputElement | null>(null)
-	const [activeMode, setActiveMode] = useState<UploadMode>('archive')
 	const [queuedUploads, setQueuedUploads] = useState<QueuedUpload[]>([])
 	const [isUploading, setIsUploading] = useState(false)
 	const [uploadProgress, setUploadProgress] = useState<number | null>(null)
@@ -177,31 +140,31 @@ export function Home() {
 	const { showToast } = useToast()
 	const { dispatch } = useAppState()
 
-	const totalSize = useMemo(
-		() => queuedUploads.reduce((total, upload) => total + upload.file.size, 0),
-		[queuedUploads]
-	)
-
-	const addFiles = (files: SelectedFile[], source: UploadMode) => {
-		const validFiles =
-			source === 'archive' ? files.filter(({ file }) => isArchive(file)) : files
-		const skippedCount = files.length - validFiles.length
-
-		if (validFiles.length === 0) {
+	const addFiles = (files: SelectedFile[]) => {
+		const nextUploads: QueuedUpload[] = []
+		for (const {
+			file,
+			relativePath: folderPath = file.webkitRelativePath
+		} of files) {
+			const source = folderPath ? 'folder' : 'archive'
+			if (!folderPath && !archiveTypes.includes(file.type)) continue
+			const relativePath = folderPath || file.name
+			nextUploads.push({
+				id: `${source}-${file.name}-${file.size}-${file.lastModified}-${relativePath}`,
+				file,
+				relativePath,
+				source
+			})
+		}
+		const skippedCount = files.length - nextUploads.length
+		if (!nextUploads.length) {
 			showToast({
 				title: 'No files added',
-				message:
-					source === 'archive'
-						? 'Choose a .zip or .rar archive.'
-						: 'Choose a folder with files.',
+				message: 'Choose a .zip archive or a folder with files.',
 				type: 'warning'
 			})
 			return
 		}
-
-		const nextUploads = validFiles.map(({ file, relativePath }) =>
-			createUploadItem(file, source, relativePath)
-		)
 
 		setQueuedUploads((currentUploads) => {
 			const uploadsById = new Map(
@@ -221,50 +184,20 @@ export function Home() {
 			title: 'Files added',
 			message:
 				skippedCount > 0
-					? `Added ${validFiles.length} file${validFiles.length === 1 ? '' : 's'} and skipped ${skippedCount} unsupported file${skippedCount === 1 ? '' : 's'}.`
-					: `Added ${validFiles.length} file${validFiles.length === 1 ? '' : 's'}.`,
+					? `Added ${nextUploads.length} file${nextUploads.length === 1 ? '' : 's'} and skipped ${skippedCount} unsupported file${skippedCount === 1 ? '' : 's'}.`
+					: `Added ${nextUploads.length} file${nextUploads.length === 1 ? '' : 's'}.`,
 			type: skippedCount > 0 ? 'warning' : 'success'
 		})
 	}
 
-	const getFolders = useMemo(() => {
-		const nonArchive = queuedUploads.filter(
-			(upload) => upload.source === 'folder'
-		)
-		const folders: Record<string, QueuedUpload[]> = {}
-
-		for (const upload of nonArchive) {
-			const folder = upload.relativePath.split('/')[0]
-
-			if (!folders[folder]) {
-				folders[folder] = []
-			}
-
-			folders[folder].push(upload)
-		}
-
-		return folders
-	}, [queuedUploads])
-
-	const handleArchiveChange = (event: ChangeEvent<HTMLInputElement>) => {
-		addFiles(
-			Array.from(event.target.files ?? []).map((file) => ({ file })),
-			'archive'
-		)
-		event.target.value = ''
-	}
-
-	const handleFolderChange = (event: ChangeEvent<HTMLInputElement>) => {
-		addFiles(
-			Array.from(event.target.files ?? []).map((file) => ({ file })),
-			'folder'
-		)
+	const handleSelection = (event: ChangeEvent<HTMLInputElement>) => {
+		addFiles(Array.from(event.target.files ?? [], (file) => ({ file })))
 		event.target.value = ''
 	}
 
 	const handleDrop = async (event: DragEvent<HTMLDivElement>) => {
 		event.preventDefault()
-		const mode = activeMode
+		if (isUploading) return
 		const items = Array.from(
 			event.dataTransfer.items
 		) as unknown as DroppedDataTransferItem[]
@@ -275,18 +208,15 @@ export function Home() {
 			)
 
 		try {
-			if (mode === 'folder' && entries.length > 0) {
+			if (entries.length > 0) {
 				const files = await Promise.all(
 					entries.map((entry) => getDroppedFiles(entry))
 				)
-				addFiles(files.flat(), mode)
+				addFiles(files.flat())
 				return
 			}
 
-			addFiles(
-				Array.from(event.dataTransfer.files).map((file) => ({ file })),
-				mode
-			)
+			addFiles(Array.from(event.dataTransfer.files).map((file) => ({ file })))
 		} catch (error) {
 			showToast({
 				title: 'Unable to read dropped folder',
@@ -332,6 +262,7 @@ export function Home() {
 				type: 'error'
 			})
 		} finally {
+			dispatch({ type: 'clearCurrentDirectories' })
 			setIsClearingTemp(false)
 		}
 	}
@@ -418,31 +349,9 @@ export function Home() {
 
 	return (
 		<>
-			<div className="flex flex-col gap-5 border-b border-white/20 pb-5 md:flex-row md:items-end md:justify-between">
-				<div>
-					<p className="text-sm font-semibold uppercase text-white/60">
-						Upload
-					</p>
-					<h1 className="mt-1 text-3xl font-semibold">Add Music</h1>
-				</div>
-				<div className="grid w-full grid-cols-2 border border-white/25 md:w-72">
-					<button
-						className={`cursor-pointer px-4 py-2 text-sm font-semibold transition ${activeMode === 'archive' ? 'bg-white text-black' : 'bg-black text-white hover:bg-white/10'}`}
-						type="button"
-						disabled={isUploading}
-						onClick={() => setActiveMode('archive')}
-					>
-						Archive
-					</button>
-					<button
-						className={`cursor-pointer px-4 py-2 text-sm font-semibold transition ${activeMode === 'folder' ? 'bg-white text-black' : 'bg-black text-white hover:bg-white/10'}`}
-						type="button"
-						disabled={isUploading}
-						onClick={() => setActiveMode('folder')}
-					>
-						Folder
-					</button>
-				</div>
+			<div className="border-b border-white/20 pb-5">
+				<p className="text-sm font-semibold uppercase text-white/60">Upload</p>
+				<h1 className="mt-1 text-3xl font-semibold">Add Music</h1>
 			</div>
 
 			<div className="grid flex-1 gap-6 py-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
@@ -455,9 +364,9 @@ export function Home() {
 						ref={archiveInputRef}
 						className="hidden"
 						type="file"
-						accept={archiveAccept}
+						accept={archiveTypes.join(',')}
 						multiple
-						onChange={handleArchiveChange}
+						onChange={handleSelection}
 					/>
 					<input
 						ref={(node) => {
@@ -471,119 +380,39 @@ export function Home() {
 						className="hidden"
 						type="file"
 						multiple
-						onChange={handleFolderChange}
+						onChange={handleSelection}
 					/>
 
 					<div className="max-w-xl space-y-5">
-						<div className="space-y-2">
-							<h2 className="text-2xl font-semibold">
-								{activeMode === 'archive'
-									? 'Upload .zip or .rar archives'
-									: 'Upload a full folder'}
-							</h2>
-							<p className="text-sm leading-6 text-white/70"></p>
+						<h2 className="text-2xl font-semibold">
+							Drop ZIP archives and folders here
+						</h2>
+						<div className="flex flex-wrap justify-center gap-3">
+							<Button
+								variant="primary"
+								disabled={isUploading}
+								onClick={() => archiveInputRef.current?.click()}
+							>
+								Choose Archives
+							</Button>
+							<Button
+								disabled={isUploading}
+								onClick={() => folderInputRef.current?.click()}
+							>
+								Choose Folder
+							</Button>
 						</div>
-
-						<Button
-							className="px-5 focus-visible:ring-white"
-							variant="primary"
-							type="button"
-							disabled={isUploading}
-							onClick={() =>
-								activeMode === 'archive'
-									? archiveInputRef.current?.click()
-									: folderInputRef.current?.click()
-							}
-						>
-							{activeMode === 'archive' ? 'Choose Archives' : 'Choose Folder'}
-						</Button>
 					</div>
 				</div>
-
-				<aside className="flex min-h-0 flex-col overflow-hidden border border-white/25">
-					<div className="border-b border-white/20 p-4">
-						<div className="flex items-center justify-between gap-3">
-							<h2 className="text-lg font-semibold">Queue</h2>
-							<div className="flex gap-2">
-								<Button
-									variant="primary"
-									size="small"
-									type="button"
-									disabled={queuedUploads.length === 0 || isUploading}
-									onClick={submitUploads}
-								>
-									{isUploading ? 'Uploading...' : 'Upload'}
-								</Button>
-								<Button
-									variant="secondary"
-									size="small"
-									type="button"
-									disabled={queuedUploads.length === 0 || isUploading}
-									onClick={clearQueue}
-								>
-									Clear
-								</Button>
-								<Button
-									variant="danger"
-									size="small"
-									type="button"
-									disabled={isUploading || isClearingTemp}
-									onClick={clearStagedUploads}
-								>
-									{isClearingTemp ? 'Clearing Temp...' : 'Clear Temp'}
-								</Button>
-							</div>
-						</div>
-						<p className="mt-2 text-sm text-white/60">
-							{isUploading && uploadProgress !== null
-								? `Uploading ${Math.round(uploadProgress * 100)}%`
-								: `${queuedUploads.length} file${queuedUploads.length === 1 ? '' : 's'} / ${formatBytes(totalSize)}`}
-						</p>
-						{isUploading && uploadProgress !== null ? (
-							<div
-								className="mt-2 h-1 overflow-hidden bg-white/20"
-								role="progressbar"
-								aria-label="Upload progress"
-								aria-valuemin={0}
-								aria-valuemax={100}
-								aria-valuenow={Math.round(uploadProgress * 100)}
-							>
-								<div
-									className="h-full bg-white transition-[width] duration-150"
-									style={{ width: `${uploadProgress * 100}%` }}
-								/>
-							</div>
-						) : null}
-					</div>
-
-					<div className="min-h-0 flex-1 overflow-y-auto">
-						{queuedUploads.length > 0 ? (
-							<ul className="divide-y divide-white/10">
-								{queuedUploads
-									.filter((upload) => upload.source === 'archive')
-									.map((upload) => (
-										<li className="space-y-1 p-4" key={upload.id}>
-											<p className="break-all text-sm text-white">
-												{upload.relativePath}
-											</p>
-											<p className="text-xs uppercase text-white/50">
-												{upload.source} / {formatBytes(upload.file.size)}
-											</p>
-										</li>
-									))}
-								{Object.entries(getFolders).map(([folder, uploads]) => (
-									<FolderDropdown
-										key={folder}
-										folder={folder}
-										files={uploads}
-									/>
-								))}
-							</ul>
-						) : (
-							<p className="p-4 text-sm text-white/60">No files queued.</p>
-						)}
-					</div>
-				</aside>
+				<QueueTab
+					queuedUploads={queuedUploads}
+					isUploading={isUploading}
+					uploadProgress={uploadProgress}
+					isClearingTemp={isClearingTemp}
+					onUpload={submitUploads}
+					onClearQueue={clearQueue}
+					onClearTemp={clearStagedUploads}
+				/>
 			</div>
 		</>
 	)

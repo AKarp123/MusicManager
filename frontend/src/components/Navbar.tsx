@@ -54,7 +54,13 @@ export default function Navbar({ onSignOut }: NavbarProps) {
 				>
 					Sign Out
 				</Button>
-				<Menu />
+				<button
+					aria-label="Open menu"
+					className="cursor-pointer px-3 py-1 transition hover:bg-white/10  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+					type="button"
+				>
+					<Menu aria-hidden="true" />
+				</button>
 			</div>
 		</nav>
 	)

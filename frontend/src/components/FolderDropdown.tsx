@@ -20,7 +20,7 @@ const FolderDropdown = ({ folder, files }: FolderDropdownProps) => {
 				<span className="min-w-0">
 					<span className="block break-all text-sm text-white">{folder}</span>
 					<span className="mt-1 block text-xs uppercase text-white/50">
-						folder / {files.length} file{files.length === 1 ? '' : 's'}
+						{files.length} file{files.length === 1 ? '' : 's'}
 					</span>
 				</span>
 				<span className="shrink-0 border border-white/25 px-2 py-1 text-xs font-semibold text-white">
