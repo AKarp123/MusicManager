@@ -16,7 +16,7 @@ directoryRoutes.get('/directory', async (c) => {
 		console.error(`Error validating path ${path}:`, error);
 		return c.body(null, 400);
 	}
-
+	console.log(`Fetching directories for path: ${path}`);
 	const directories = await listDirectories(path).catch((error) => {
 		console.error(`Error listing directories for path ${path}:`, error);
 		return c.body(null, 500);

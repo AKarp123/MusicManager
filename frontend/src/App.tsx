@@ -9,6 +9,7 @@ import { authClient } from '@/authClient';
 import Navbar from '@/components/Navbar';
 import { AppStateProvider } from '@/context/AppStateProvider';
 import { ToastProvider } from '@/context/ToastProvider';
+import FileBrowser from '@/pages/FileBrowser';
 
 function AppContainer({ children }: { children: ReactNode }) {
 	const [, setLocation] = useLocation();
@@ -47,6 +48,7 @@ function App() {
 									<Switch>
 										<Route path="/process" component={Process} />
 										<Route path="/users" component={Users} />
+										<Route path="/browse" component={FileBrowser} />
 										<Route path="/" component={Home} />
 									</Switch>
 								</AppContainer>
