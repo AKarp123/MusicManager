@@ -1,39 +1,39 @@
-import { type ReactNode, useEffect, useMemo, useReducer } from 'react'
+import { type ReactNode, useEffect, useMemo, useReducer } from 'react';
 import {
 	appStateReducer,
 	AppStateContext,
 	initialAppState
-} from './AppStateContext'
-import { getStagedUploads } from '@/api/state'
+} from './AppStateContext';
+import { getStagedUploads } from '@/api/state';
 
 export function AppStateProvider({ children }: { children: ReactNode }) {
-	const [state, dispatch] = useReducer(appStateReducer, initialAppState)
+	const [state, dispatch] = useReducer(appStateReducer, initialAppState);
 
 	useEffect(() => {
-		let isActive = true
+		let isActive = true;
 
 		async function fetchStagedUploads() {
-			const directories = await getStagedUploads()
+			const directories = await getStagedUploads();
 			if (isActive && directories) {
 				dispatch({
 					type: 'setCurrentDirectories',
 					directories
-				})
+				});
 			}
 		}
 
-		fetchStagedUploads()
+		fetchStagedUploads();
 
 		return () => {
-			isActive = false
-		}
-	}, [])
+			isActive = false;
+		};
+	}, []);
 
-	const contextValue = useMemo(() => ({ state, dispatch }), [state])
+	const contextValue = useMemo(() => ({ state, dispatch }), [state]);
 
 	return (
 		<AppStateContext.Provider value={contextValue}>
 			{children}
 		</AppStateContext.Provider>
-	)
+	);
 }

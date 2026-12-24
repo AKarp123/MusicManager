@@ -1,4 +1,4 @@
-import { Hono } from 'hono'
+import { Hono } from 'hono';
 import {
 	clearSessionUploadDirectory,
 	extractArchiveUpload,
@@ -6,54 +6,54 @@ import {
 	isFile,
 	isUploadMode,
 	stageFolderUpload
-} from '../utils/uploads.ts'
-import { type AuthEnv, requireAuth } from '../utils/requireAuth.ts'
+} from '../utils/uploads.ts';
+import { type AuthEnv, requireAuth } from '../utils/requireAuth.ts';
 
-const uploadRoutes = new Hono<AuthEnv>()
+const uploadRoutes = new Hono<AuthEnv>();
 
-uploadRoutes.use(requireAuth)
+uploadRoutes.use(requireAuth);
 
 uploadRoutes.post('/clear', async (c) => {
 	try {
-		await clearSessionUploadDirectory(c.get('session').user.id)
-		return c.body(null, 204)
+		await clearSessionUploadDirectory(c.get('session').user.id);
+		return c.body(null, 204);
 	} catch (error) {
-		console.error('Failed to clear staged uploads:', error)
-		return c.json({ error: 'The staged uploads could not be cleared.' }, 500)
+		console.error('Failed to clear staged uploads:', error);
+		return c.json({ error: 'The staged uploads could not be cleared.' }, 500);
 	}
-})
+});
 
 uploadRoutes.post('/upload', async (c) => {
-	let formData: FormData
+	let formData: FormData;
 	try {
-		formData = await c.req.raw.formData()
+		formData = await c.req.raw.formData();
 	} catch (error) {
-		console.error('Invalid upload form data:', error)
-		return c.json({ error: 'The upload request could not be read.' }, 400)
+		console.error('Invalid upload form data:', error);
+		return c.json({ error: 'The upload request could not be read.' }, 400);
 	}
-	const mode = formData.get('mode')
-	const files = formData.getAll('files').filter(isFile)
+	const mode = formData.get('mode');
+	const files = formData.getAll('files').filter(isFile);
 
 	if (typeof mode !== 'string' || !isUploadMode(mode)) {
-		return c.json({ error: 'Upload mode must be archive or folder.' }, 400)
+		return c.json({ error: 'Upload mode must be archive or folder.' }, 400);
 	}
 
 	if (files.length === 0) {
-		return c.json({ error: 'At least one file is required.' }, 400)
+		return c.json({ error: 'At least one file is required.' }, 400);
 	}
 
 	try {
 		const sessionDirectory = await getSessionUploadDirectory(
 			c.get('session').user.id
-		)
+		);
 
 		if (mode === 'archive') {
-			const folders: string[] = []
+			const folders: string[] = [];
 			for (const file of files) {
-				folders.push(await extractArchiveUpload(sessionDirectory, file))
+				folders.push(await extractArchiveUpload(sessionDirectory, file));
 			}
 
-			return c.json({ folders }, 201)
+			return c.json({ folders }, 201);
 		}
 
 		const relativePaths = formData
@@ -61,23 +61,23 @@ uploadRoutes.post('/upload', async (c) => {
 			.map((path, index) =>
 				typeof path === 'string' ? path : files[index]?.name
 			)
-			.filter((path): path is string => typeof path === 'string')
+			.filter((path): path is string => typeof path === 'string');
 		const folders = await stageFolderUpload(
 			sessionDirectory,
 			files,
 			relativePaths.length === files.length
 				? relativePaths
 				: files.map((file) => file.name)
-		)
+		);
 
-		return c.json({ folders }, 201)
+		return c.json({ folders }, 201);
 	} catch (error) {
-		console.error('Upload failed:', error)
-		const message = error instanceof Error ? error.message : 'Upload failed.'
-		const status = message.includes('already exists') ? 409 : 400
+		console.error('Upload failed:', error);
+		const message = error instanceof Error ? error.message : 'Upload failed.';
+		const status = message.includes('already exists') ? 409 : 400;
 
-		return c.json({ error: message }, status)
+		return c.json({ error: message }, status);
 	}
-})
+});
 
-export default uploadRoutes
+export default uploadRoutes;

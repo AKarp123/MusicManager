@@ -1,7 +1,7 @@
-import { useAppState } from '@/context/AppStateContext'
+import { useAppState } from '@/context/AppStateContext';
 
 export function Process() {
-	const { state } = useAppState()
+	const { state } = useAppState();
 
 	return (
 		<div className="flex flex-1 flex-col gap-6">
@@ -22,5 +22,5 @@ export function Process() {
 				<p className="text-sm text-white/60">No directories are staged.</p>
 			)}
 		</div>
-	)
+	);
 }

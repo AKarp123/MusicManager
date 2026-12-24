@@ -1,57 +1,57 @@
-import { type FormEvent, useState, useEffect } from 'react'
-import { Form } from 'radix-ui'
-import { useLocation } from 'wouter'
-import { authClient } from '@/authClient'
-import { Button } from '@/components/Button'
+import { type FormEvent, useState, useEffect } from 'react';
+import { Form } from 'radix-ui';
+import { useLocation } from 'wouter';
+import { authClient } from '@/authClient';
+import { Button } from '@/components/Button';
 
 export default function Login() {
-	const [, setLocation] = useLocation()
-	const [username, setUsername] = useState('')
-	const [password, setPassword] = useState('')
-	const [status, setStatus] = useState<string | null>(null)
-	const [isSubmitting, setIsSubmitting] = useState(false)
+	const [, setLocation] = useLocation();
+	const [username, setUsername] = useState('');
+	const [password, setPassword] = useState('');
+	const [status, setStatus] = useState<string | null>(null);
+	const [isSubmitting, setIsSubmitting] = useState(false);
 
 	// Check if user is already authenticated and redirect
 	useEffect(() => {
 		const checkAuth = async () => {
 			try {
-				const session = await authClient.getSession()
+				const session = await authClient.getSession();
 				if (session?.data?.session) {
 					// User is already logged in, redirect to return path or home
 
-					const returnPath = history.state?.returnPath || '/'
-					setLocation(returnPath)
+					const returnPath = history.state?.returnPath || '/';
+					setLocation(returnPath);
 				}
 			} catch (error) {
-				console.error(error)
+				console.error(error);
 			}
-		}
+		};
 
-		checkAuth()
-	}, [setLocation])
+		checkAuth();
+	}, [setLocation]);
 
 	const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-		event.preventDefault()
-		setIsSubmitting(true)
-		setStatus(null)
+		event.preventDefault();
+		setIsSubmitting(true);
+		setStatus(null);
 
 		const { data, error } = await authClient.signIn.username({
 			username,
 			password
-		})
+		});
 
 		if (error) {
-			setStatus(error.message || 'Unable to sign in.')
-			setIsSubmitting(false)
+			setStatus(error.message || 'Unable to sign in.');
+			setIsSubmitting(false);
 		} else if (data?.user) {
 			// Successfully signed in, redirect to return path or home
-			const returnPath = history.state?.returnPath || '/'
-			setLocation(returnPath)
+			const returnPath = history.state?.returnPath || '/';
+			setLocation(returnPath);
 		} else {
-			setStatus('Signed in.')
-			setIsSubmitting(false)
+			setStatus('Signed in.');
+			setIsSubmitting(false);
 		}
-	}
+	};
 
 	return (
 		<main className="flex min-h-screen items-center justify-center bg-black px-4 py-10 text-white">
@@ -134,5 +134,5 @@ export default function Login() {
 				) : null}
 			</section>
 		</main>
-	)
+	);
 }

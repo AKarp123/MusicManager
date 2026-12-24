@@ -1,3 +1,3 @@
-import { DatabaseSync } from 'node:sqlite'
+import { DatabaseSync } from 'node:sqlite';
 
-export const db = new DatabaseSync('musicmanager.db')
+export const db = new DatabaseSync('musicmanager.db');

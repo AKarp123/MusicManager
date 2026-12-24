@@ -1,23 +1,23 @@
-import { Toast } from 'radix-ui'
-import { CheckIcon, CircleAlertIcon, InfoIcon } from 'raster-react'
-import './Toast.css'
-import { type ToastOptions, type ToastType } from '../../context/ToastContext'
+import { Toast } from 'radix-ui';
+import { CheckIcon, CircleAlertIcon, InfoIcon } from 'raster-react';
+import './Toast.css';
+import { type ToastOptions, type ToastType } from '../../context/ToastContext';
 
 export type DisplayToastProps = ToastOptions & {
-	id: number
-	open: boolean
-	onClose: () => void
-}
+	id: number;
+	open: boolean;
+	onClose: () => void;
+};
 
 const iconDisplay = ({ type }: { type: ToastType }) => {
 	switch (type) {
 		case 'success': {
-			return <CheckIcon size={35} color="" strokeWidth={0.25} radius={1} />
+			return <CheckIcon size={35} color="" strokeWidth={0.25} radius={1} />;
 		}
 		case 'error': {
 			return (
 				<CircleAlertIcon size={35} color="" strokeWidth={0.25} radius={1} />
-			)
+			);
 		}
 		case 'warning': {
 			return (
@@ -27,15 +27,15 @@ const iconDisplay = ({ type }: { type: ToastType }) => {
 					strokeWidth={0.25}
 					radius={1}
 				/>
-			)
+			);
 		}
 		case 'info': {
 			return (
 				<InfoIcon size={35} color="#fefefe" strokeWidth={0.25} radius={1} />
-			)
+			);
 		}
 	}
-}
+};
 
 const DisplayToast = ({
 	id,
@@ -53,7 +53,7 @@ const DisplayToast = ({
 		duration={duration}
 		onOpenChange={(nextOpen) => {
 			if (!nextOpen) {
-				onClose()
+				onClose();
 			}
 		}}
 		className="ToastRoot inline-flex items-center gap-3 rounded-md border border-white/25 bg-black/85 p-3 text-white backdrop-blur-sm min-w-50 backdrop-opacity-55"
@@ -77,6 +77,6 @@ const DisplayToast = ({
 			</Toast.Action>
 		) : null}
 	</Toast.Root>
-)
+);
 
-export default DisplayToast
+export default DisplayToast;

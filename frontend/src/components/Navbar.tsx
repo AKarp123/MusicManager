@@ -1,11 +1,11 @@
-import { Link } from 'wouter'
-import { authClient } from '@/authClient'
-import { Menu } from 'lucide-react'
-import { Button } from '@/components/Button'
+import { Link } from 'wouter';
+import { authClient } from '@/authClient';
+import { Menu } from 'lucide-react';
+import { Button } from '@/components/Button';
 
 type NavbarProps = {
-	onSignOut: () => void
-}
+	onSignOut: () => void;
+};
 
 const routes = [
 	{
@@ -24,11 +24,11 @@ const routes = [
 		name: 'Users',
 		path: '/users'
 	}
-]
+];
 
 export default function Navbar({ onSignOut }: NavbarProps) {
-	const { data: session } = authClient.useSession()
-	const isAdmin = session?.user.role?.split(',').includes('admin')
+	const { data: session } = authClient.useSession();
+	const isAdmin = session?.user.role?.split(',').includes('admin');
 
 	return (
 		<nav className="flex w-full items-center justify-between border border-b-0 border-white/25 bg-black px-2 text-white">
@@ -63,5 +63,5 @@ export default function Navbar({ onSignOut }: NavbarProps) {
 				</button>
 			</div>
 		</nav>
-	)
+	);
 }

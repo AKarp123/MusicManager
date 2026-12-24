@@ -1,32 +1,32 @@
-import { useMemo } from 'react'
-import type { QueuedUpload } from '@/types/upload'
-import FolderDropdown from '@/components/FolderDropdown'
-import { Button } from '@/components/Button'
+import { useMemo } from 'react';
+import type { QueuedUpload } from '@/types/upload';
+import FolderDropdown from '@/components/FolderDropdown';
+import { Button } from '@/components/Button';
 
 type QueueTabProps = {
-	queuedUploads: QueuedUpload[]
-	isUploading: boolean
-	uploadProgress: number | null
-	isClearingTemp: boolean
-	onUpload: () => void
-	onClearQueue: () => void
-	onClearTemp: () => void
-}
+	queuedUploads: QueuedUpload[];
+	isUploading: boolean;
+	uploadProgress: number | null;
+	isClearingTemp: boolean;
+	onUpload: () => void;
+	onClearQueue: () => void;
+	onClearTemp: () => void;
+};
 
 const formatBytes = (bytes: number) => {
 	if (bytes === 0) {
-		return '0 B'
+		return '0 B';
 	}
 
-	const units = ['B', 'KB', 'MB', 'GB']
+	const units = ['B', 'KB', 'MB', 'GB'];
 	const unitIndex = Math.min(
 		Math.floor(Math.log(bytes) / Math.log(1024)),
 		units.length - 1
-	)
-	const value = bytes / 1024 ** unitIndex
+	);
+	const value = bytes / 1024 ** unitIndex;
 
-	return `${value.toFixed(value >= 10 || unitIndex === 0 ? 0 : 1)} ${units[unitIndex]}`
-}
+	return `${value.toFixed(value >= 10 || unitIndex === 0 ? 0 : 1)} ${units[unitIndex]}`;
+};
 
 export function QueueTab({
 	queuedUploads,
@@ -40,22 +40,22 @@ export function QueueTab({
 	const totalSize = useMemo(
 		() => queuedUploads.reduce((total, upload) => total + upload.file.size, 0),
 		[queuedUploads]
-	)
+	);
 	const folders = useMemo(() => {
-		const grouped: Record<string, QueuedUpload[]> = {}
+		const grouped: Record<string, QueuedUpload[]> = {};
 
 		for (const upload of queuedUploads) {
 			if (upload.source !== 'folder') {
-				continue
+				continue;
 			}
 
-			const folder = upload.relativePath.split('/')[0]
-			grouped[folder] ??= []
-			grouped[folder].push(upload)
+			const folder = upload.relativePath.split('/')[0];
+			grouped[folder] ??= [];
+			grouped[folder].push(upload);
 		}
 
-		return grouped
-	}, [queuedUploads])
+		return grouped;
+	}, [queuedUploads]);
 
 	return (
 		<aside className="flex min-h-0 flex-col overflow-hidden border border-white/25">
@@ -138,5 +138,5 @@ export function QueueTab({
 				)}
 			</div>
 		</aside>
-	)
+	);
 }

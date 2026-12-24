@@ -1,39 +1,39 @@
-import { useEffect, useState } from 'react'
-import { useLocation, Redirect } from 'wouter'
-import { authClient } from '@/authClient'
+import { useEffect, useState } from 'react';
+import { useLocation, Redirect } from 'wouter';
+import { authClient } from '@/authClient';
 
 interface AuthRouteProps {
-	children: React.ReactNode
+	children: React.ReactNode;
 }
 
 export default function AuthRoute({ children }: AuthRouteProps) {
-	const [location] = useLocation()
-	const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null)
+	const [location] = useLocation();
+	const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
 
 	useEffect(() => {
 		const checkAuth = async () => {
 			try {
-				const session = await authClient.getSession()
-				setIsAuthenticated(!!session?.data?.session)
+				const session = await authClient.getSession();
+				setIsAuthenticated(!!session?.data?.session);
 			} catch {
-				setIsAuthenticated(false)
+				setIsAuthenticated(false);
 			}
-		}
+		};
 
-		checkAuth()
-	}, [])
+		checkAuth();
+	}, []);
 
 	// Show loading state while checking authentication
 	if (isAuthenticated === null) {
-		return <></>
+		return <></>;
 	}
 
 	// If not authenticated, redirect to login with return path
 	if (!isAuthenticated) {
-		const returnPath = encodeURIComponent(location.split('/')[1] || '')
-		return <Redirect to="/login" state={{ returnPath }} />
+		const returnPath = encodeURIComponent(location.split('/')[1] || '');
+		return <Redirect to="/login" state={{ returnPath }} />;
 	}
 
 	// If authenticated, render children
-	return <>{children}</>
+	return <>{children}</>;
 }

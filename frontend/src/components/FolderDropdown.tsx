@@ -1,13 +1,13 @@
-import { useState } from 'react'
-import { type QueuedUpload } from '../types/upload'
+import { useState } from 'react';
+import { type QueuedUpload } from '@/types/upload';
 
 type FolderDropdownProps = {
-	folder: string
-	files: QueuedUpload[]
-}
+	folder: string;
+	files: QueuedUpload[];
+};
 
 const FolderDropdown = ({ folder, files }: FolderDropdownProps) => {
-	const [isOpen, setIsOpen] = useState(false)
+	const [isOpen, setIsOpen] = useState(false);
 
 	return (
 		<li className="p-4">
@@ -37,7 +37,7 @@ const FolderDropdown = ({ folder, files }: FolderDropdownProps) => {
 				</ul>
 			)}
 		</li>
-	)
-}
+	);
+};
 
-export default FolderDropdown
+export default FolderDropdown;

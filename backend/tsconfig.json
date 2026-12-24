@@ -5,6 +5,7 @@
 		"jsxImportSource": "hono/jsx",
 		"esModuleInterop": true,
 		"target": "esnext",
-		"module": "preserve"
+		"module": "preserve",
+		"moduleResolution": "node",
 	}
 }

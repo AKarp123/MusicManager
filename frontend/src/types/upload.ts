@@ -1,8 +1,8 @@
-export type UploadMode = 'archive' | 'folder'
+export type UploadMode = 'archive' | 'folder';
 
 export type QueuedUpload = {
-	id: string
-	file: File
-	relativePath: string
-	source: UploadMode
-}
+	id: string;
+	file: File;
+	relativePath: string;
+	source: UploadMode;
+};

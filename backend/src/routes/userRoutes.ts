@@ -1,23 +1,23 @@
-import { Hono } from 'hono'
-import { listDirectories } from '../utils/io.ts'
-import { type AuthEnv, requireAuth } from '../utils/requireAuth.ts'
+import { Hono } from 'hono';
+import { listDirectories } from '../utils/io.ts';
+import { type AuthEnv, requireAuth } from '../utils/requireAuth.ts';
 
-const userRoutes = new Hono<AuthEnv>()
+const userRoutes = new Hono<AuthEnv>();
 
 userRoutes.get('/state', requireAuth, async (c) => {
 	try {
 		const directories = await listDirectories(
 			`/temp/${c.get('session').user.id}`
-		)
+		);
 		return c.json({
 			directories
-		})
+		});
 	} catch (error) {
 		if (error instanceof Error) {
 			if (error.message.includes('ENOENT')) {
 				return c.json({
 					directories: []
-				})
+				});
 			}
 		}
 		return c.json(
@@ -26,8 +26,8 @@ userRoutes.get('/state', requireAuth, async (c) => {
 				error: error instanceof Error ? error.message : String(error)
 			},
 			500
-		)
+		);
 	}
-})
+});
 
-export default userRoutes
+export default userRoutes;
