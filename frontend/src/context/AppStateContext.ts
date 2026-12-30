@@ -2,12 +2,14 @@ import { createContext, type Dispatch, useContext } from 'react';
 
 export type AppState = {
 	currentDirectories: string[];
+	currentPath: string;
 };
 
 export type AppStateAction =
 	| { type: 'setCurrentDirectories'; directories: string[] }
 	| { type: 'addCurrentDirectories'; directories: string[] }
-	| { type: 'clearCurrentDirectories' };
+	| { type: 'clearCurrentDirectories' }
+	| { type: 'setCurrentPath'; path: string };
 
 export type AppStateContextValue = {
 	state: AppState;
@@ -15,7 +17,8 @@ export type AppStateContextValue = {
 };
 
 export const initialAppState: AppState = {
-	currentDirectories: []
+	currentDirectories: [],
+	currentPath: ''
 };
 
 const uniqueDirectories = (directories: string[]) =>
@@ -45,6 +48,11 @@ export const appStateReducer = (
 			return {
 				...state,
 				currentDirectories: []
+			};
+		case 'setCurrentPath':
+			return {
+				...state,
+				currentPath: action.path
 			};
 	}
 };
