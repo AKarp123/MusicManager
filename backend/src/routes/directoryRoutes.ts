@@ -1,5 +1,5 @@
 import { Hono } from 'hono';
-import { listDirectories, validatePath } from '../utils/io.ts';
+import { readDirectory, validatePath } from '../utils/io.ts';
 import { requireAuth, type AuthEnv } from '../utils/requireAuth.ts';
 
 const directoryRoutes = new Hono<AuthEnv>();
@@ -17,13 +17,13 @@ directoryRoutes.get('/directory', async (c) => {
 		return c.body(null, 400);
 	}
 	console.log(`Fetching directories for path: ${path}`);
-	const directories = await listDirectories(path).catch((error) => {
-		console.error(`Error listing directories for path ${path}:`, error);
+	const entries = await readDirectory(path).catch((error) => {
+		console.error(`Error reading directories for path ${path}:`, error);
 		return c.body(null, 500);
 	});
 
 	return c.json({
-		directories
+		entries
 	});
 });
 

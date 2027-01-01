@@ -18,7 +18,7 @@ export type AppStateContextValue = {
 
 export const initialAppState: AppState = {
 	currentDirectories: [],
-	currentPath: ''
+	currentPath: '/library'
 };
 
 const uniqueDirectories = (directories: string[]) =>
