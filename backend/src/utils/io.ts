@@ -22,6 +22,11 @@ export const validatePath = (path: string): string => {
 	return path;
 };
 
+/**
+ *
+ * @param path Directory path to list subdirectories for
+ * @returns List of subdirectory names
+ */
 export const listDirectories = async (path: string): Promise<string[]> => {
 	const entries = await readdir(path, { withFileTypes: true });
 	const directories = entries
